@@ -1254,3 +1254,74 @@ button.play-btn { border-radius: var(--r-lg); }
 .profile-add .plus { font-size: 28px; line-height: 1; color: var(--accent); }
 .profile-add:hover { color: var(--text); border-color: var(--accent); background: var(--accent-soft); }
 #profiles-hint { min-height: 16px; margin-top: var(--s-2); font-size: 12px; color: var(--text-2); }
+
+/* ---------- Okno „Wybierz wersję” (kafelki) ---------- */
+button.pick { height: auto; font: inherit; color: inherit; }
+button.pick:active { transform: none; }
+.pick-value {
+  display: block;
+  width: 100%;
+  height: 20px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 20px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.versions-dialog { width: min(980px, calc(100vw - 140px)); height: min(640px, 100%); }
+.versions-dialog .panel-title { gap: var(--s-3); }
+.versions-dialog .panel-title > span { flex: 1; }
+#versions-search { width: 240px; height: 34px; }
+.versions-body { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 6px 2px 2px; }
+.versions-body h4 { margin: var(--s-4) 0 var(--s-2); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+.versions-body h4:first-child { margin-top: 0; }
+.ver-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--s-3); margin: 0; padding: 0; }
+.ver-featured { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.ver-compact { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-2); }
+.ver-tile {
+  --tint: 109, 124, 255;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  min-height: 96px;
+  padding: var(--s-3) var(--s-4);
+  overflow: hidden;
+  background: linear-gradient(150deg, rgba(var(--tint), 0.30), rgba(var(--tint), 0.06) 60%), var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  cursor: pointer;
+  outline: none;
+  transition: transform var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+}
+.ver-featured .ver-tile { min-height: 150px; padding: var(--s-4) var(--s-5); }
+.ver-compact .ver-tile { min-height: 64px; padding: var(--s-2) var(--s-3); }
+.ver-tile:hover, .ver-tile:focus-visible { transform: translateY(-2px); border-color: rgba(var(--tint), 0.7); box-shadow: 0 8px 24px rgba(var(--tint), 0.18); }
+.ver-tile.selected { border-color: rgba(var(--tint), 0.9); box-shadow: inset 0 0 0 1px rgba(var(--tint), 0.5); }
+.ver-tile.kind-pvp { --tint: 239, 68, 68; }
+.ver-tile.kind-forge { --tint: 245, 158, 11; }
+.ver-tile.kind-neoforge { --tint: 249, 115, 22; }
+.ver-tile.kind-modpack { --tint: 34, 197, 94; }
+.ver-tile.kind-profiles { --tint: 148, 163, 184; }
+.ver-name { font-size: 20px; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ver-featured .ver-name { font-size: 34px; letter-spacing: -0.5px; }
+.ver-compact .ver-name { font-size: 15px; }
+.ver-sub { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ver-compact .ver-sub { font-size: 11px; }
+.ver-foot { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 11px; color: var(--muted); }
+.ver-icon { position: absolute; top: var(--s-3); right: var(--s-3); width: 40px; height: 40px; border-radius: var(--r-sm); object-fit: cover; }
+.ver-featured .ver-tile::before {
+  content: "";
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--tint), 0.35), transparent 70%);
+  pointer-events: none;
+}

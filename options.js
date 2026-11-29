@@ -181,4 +181,32 @@ function seed(gameDir, sharedFile) {
   return path.basename(newest);
 }
 
-module.exports = { pull, push, seed, toLegacy, fromLegacy };
+// Domyślnie gra ma włączony VSync, który trzyma FPS na częstotliwości monitora (zwykle 60).
+// Raz na każdy plik ustawień wyłączamy go i zdejmujemy limit klatek (260 = „bez limitu”).
+// Plik znacznika pamięta, co już zrobiliśmy — jeśli gracz sam włączy VSync, zostaje włączony.
+const UNLIMITED_FPS = "260";
+
+function unlockFpsFile(file, done, { legacy = false } = {}) {
+  const key = path.resolve(file).toLowerCase();
+  if (done.has(key)) return false;
+  done.add(key);
+  const options = read(file);
+  const fresh = options.size === 0;
+  if (!fresh && options.get("enableVsync") === "false" && Number(options.get("maxFps")) >= Number(UNLIMITED_FPS)) return false;
+  options.set("enableVsync", "false");
+  options.set("maxFps", UNLIMITED_FPS);
+  // nowy plik w nowych wersjach musi mieć numer wersji, inaczej gra go zignoruje (patrz push)
+  if (fresh && !legacy) options.set("version", NO_CONVERSION);
+  write(file, options);
+  return true;
+}
+
+function unlockFps(markerFile, files) {
+  let done;
+  try { done = new Set(JSON.parse(fs.readFileSync(markerFile, "utf8"))); } catch { done = new Set(); }
+  const changed = files.filter(f => f && unlockFpsFile(f.file, done, f));
+  try { fs.writeFileSync(markerFile, JSON.stringify([...done], null, 1)); } catch {}
+  return changed.length > 0;
+}
+
+module.exports = { pull, push, seed, toLegacy, fromLegacy, unlockFps };

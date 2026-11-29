@@ -175,6 +175,8 @@ function syncPickers() {
   const toggle = [...pv.options].find(o => o.value === TOGGLE_VERSIONS);
   if (toggle) pv.appendChild(toggle);
   pv.value = base;
+  const shown = pv.selectedOptions[0];
+  $("pick-version-text").textContent = shown ? shown.textContent : "—";
 
   // profile: tylko dla wersji gry (modpacki z Modrinth mają własne mody i nie mają profili)
   const pp = $("pick-profile");
@@ -225,6 +227,121 @@ $("pick-version").onchange = () => {
   }
   chooseVersion(value);
 };
+
+// ---------- Okno „Wybierz wersję” (kafelki zamiast listy) ----------
+// Wszystkie pozycje, które da się uruchomić — bez skracania listy, które robi fillVersions
+function versionEntries() {
+  const [versions = [], , packName = "", onlyInstalled] = versionArgs || [];
+  const allowed = key => !(onlyInstalled && !onlyInstalled.includes(key));
+  const entries = [];
+  for (const v of versions) {
+    if (v.type !== "release") continue;
+    const pvp = loaderSets.oldForge[v.id];
+    if ((loaderSets.fabric.has(v.id) || pvp) && allowed(v.id)) {
+      entries.push({ value: `${v.id}|pack`, version: v.id, kind: pvp ? "pvp" : "fabric", sub: pvp ? `${pvp} · Forge` : `${packName} · Fabric` });
+    }
+    if (loaderSets.forge.has(v.id) && allowed(`forge:${v.id}`)) {
+      entries.push({ value: `${v.id}|forge`, version: v.id, kind: "forge", sub: `${packName} · Forge` });
+    }
+    if (loaderSets.neoforge.has(v.id) && allowed(`neoforge:${v.id}`)) {
+      entries.push({ value: `${v.id}|neoforge`, version: v.id, kind: "neoforge", sub: `${packName} · NeoForge` });
+    }
+  }
+  // wersje, na których gracz ma tylko profile
+  const values = new Set(entries.map(e => e.value));
+  for (const o of $("version").options) {
+    if (!isProfileValue(o.value)) continue;
+    const own = baseFor(o.value);
+    if (own.endsWith(NO_BASE) && !values.has(own)) {
+      values.add(own);
+      entries.push({ value: own, version: own.split("|")[0], kind: "profiles", sub: "tylko profile" });
+    }
+  }
+  return entries;
+}
+
+function versionTile(entry, selected) {
+  const li = document.createElement("li");
+  li.className = `ver-tile kind-${entry.kind}`;
+  li.classList.toggle("selected", selected);
+  li.tabIndex = 0;
+  if (entry.icon) {
+    const img = document.createElement("img");
+    img.className = "ver-icon";
+    img.src = entry.icon;
+    img.alt = "";
+    li.appendChild(img);
+  }
+  const name = document.createElement("div");
+  name.className = "ver-name";
+  name.textContent = entry.title || entry.version;
+  const sub = document.createElement("div");
+  sub.className = "ver-sub";
+  sub.textContent = entry.sub;
+  li.append(name, sub);
+  const profiles = profilesOf(entry.value).length;
+  const foot = document.createElement("div");
+  foot.className = "ver-foot";
+  if (selected) foot.innerHTML = '<span class="pc-badge">Wybrana</span>';
+  if (profiles) foot.append(`${profiles} ${profiles === 1 ? "profil" : profiles < 5 ? "profile" : "profili"}`);
+  if (foot.childNodes.length) li.appendChild(foot);
+  li.onclick = () => pickVersionTile(entry.value);
+  li.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickVersionTile(entry.value); } };
+  return li;
+}
+
+function renderVersionsWindow() {
+  const query = $("versions-search").value.trim().toLowerCase();
+  const current = $("version").value;
+  const base = isProfileValue(current) ? baseFor(current) : current;
+  const match = e => !query || `${e.title || ""} ${e.version} ${e.sub}`.toLowerCase().includes(query);
+  const entries = versionEntries();
+  const featured = [];
+  for (const id of [...FEATURED_VERSIONS].reverse()) featured.push(...entries.filter(e => e.version === id && e.kind !== "neoforge" && e.kind !== "profiles"));
+  const rest = entries.filter(e => !featured.includes(e));
+  const packs = [...instanceInfo.values()].filter(m => m.kind !== "profile").map(m => ({
+    value: `${m.gameVersion}|mp:${m.slug}`, version: m.gameVersion, title: m.title, kind: "modpack", icon: m.icon,
+    sub: `Minecraft ${m.gameVersion}${{ forge: " · Forge", neoforge: " · NeoForge" }[m.loader] || ""}`,
+  }));
+  let shown = 0;
+  const fill = (id, list) => {
+    const ul = $(id);
+    ul.innerHTML = "";
+    for (const e of list.filter(match)) { ul.appendChild(versionTile(e, e.value === base)); shown++; }
+    ul.hidden = !ul.children.length;
+    ul.previousElementSibling.hidden = ul.hidden;
+  };
+  fill("versions-featured", featured);
+  fill("versions-packs", packs);
+  fill("versions-all", rest);
+  $("versions-empty").hidden = shown > 0;
+}
+
+function pickVersionTile(value) {
+  if (value.endsWith(NO_BASE)) {
+    const first = profilesOf(value)[0];
+    if (first) chooseVersion(first.value);
+  } else {
+    if (![...$("version").options].some(o => o.value === value)) {
+      // wersja spoza krótkiej listy: dopisujemy ją do listy jako wybraną
+      shownVersion = value;
+      fillVersions(...versionArgs);
+    }
+    chooseVersion(value);
+  }
+  $("versions").hidden = true;
+}
+
+$("pick-version-open").onclick = () => {
+  $("versions-search").value = "";
+  renderVersionsWindow();
+  $("versions").hidden = false;
+  const selected = document.querySelector("#versions .ver-tile.selected");
+  if (selected) selected.scrollIntoView({ block: "nearest" });
+};
+$("versions-search").oninput = renderVersionsWindow;
+$("btn-close-versions").onclick = () => { $("versions").hidden = true; };
+$("versions").addEventListener("keydown", e => { if (e.key === "Escape") $("versions").hidden = true; });
 
 $("pick-profile").onchange = () => {
   const value = $("pick-profile").value;

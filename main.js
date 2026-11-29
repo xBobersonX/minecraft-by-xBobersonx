@@ -36,6 +36,7 @@ const ACCOUNTS_FILE = path.join(GAME_DIR, "accounts.dat");
 const OLD_ACCOUNT_FILE = path.join(GAME_DIR, "account.dat");
 const OLD_PROFILE_FILE = path.join(GAME_DIR, "account-profile.json");
 const SHARED_OPTIONS = path.join(GAME_DIR, "shared-options.txt");
+const FPS_MARKER = path.join(GAME_DIR, "fps-unlocked.json"); // pliki ustawień, w których już zdjęto limit FPS
 const MANIFEST_URL = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
 const FABRIC_META = "https://meta.fabricmc.net/v2/versions/loader";
 const FORGE_MAVEN = "https://maven.minecraftforge.net/";
@@ -1395,6 +1396,10 @@ async function launchGame({ nick, version, ram, loader, window: gameWindow, afte
   if (shareOptions) {
     const seededFrom = gameOptions.seed(GAME_DIR, SHARED_OPTIONS);
     if (seededFrom) send("game:log", `[ustawienia] Wspólne ustawienia utworzone z ${seededFrom}`);
+    // VSync off i FPS bez limitu — raz, zanim wspólne ustawienia trafią do gry
+    if (fs.existsSync(SHARED_OPTIONS) && gameOptions.unlockFps(FPS_MARKER, [{ file: SHARED_OPTIONS }])) {
+      send("game:log", "[ustawienia] Wyłączono VSync i limit FPS we wspólnych ustawieniach");
+    }
     if (gameOptions.push(gameDir, SHARED_OPTIONS, { legacy: !!forge })) send("game:log", "[ustawienia] Wgrano wspólne ustawienia");
     try {
       const done = sharedFiles.push(GAME_DIR, gameDir, shareScope);
@@ -1402,6 +1407,13 @@ async function launchGame({ nick, version, ram, loader, window: gameWindow, afte
     } catch (err) {
       send("game:log", `[ustawienia] Nie udało się wgrać wspólnych plików: ${err.message}`);
     }
+  }
+  try {
+    if (gameOptions.unlockFps(FPS_MARKER, [{ file: path.join(gameDir, "options.txt"), legacy: !!forge }])) {
+      send("game:log", "[ustawienia] Wyłączono VSync i limit FPS (gra nie jest już trzymana na 60 FPS)");
+    }
+  } catch (err) {
+    send("game:log", `[ustawienia] Nie udało się zdjąć limitu FPS: ${err.message}`);
   }
   syncMenuBackground(gameDir);
 

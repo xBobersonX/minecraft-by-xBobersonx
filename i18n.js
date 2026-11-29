@@ -41,6 +41,12 @@
     "Profil": "Profile",
     "Edytuj": "Edit",
     "Wybrany": "Selected",
+    "Wybrana": "Selected",
+    "Szukaj wersji…": "Search versions…",
+    "Polecane": "Featured",
+    "Wszystkie wersje": "All versions",
+    "Nie ma takiej wersji.": "No such version.",
+    "tylko profile": "profiles only",
     "Nowy profil": "New profile",
     "Domyślny": "Default",
     "+ Nowy profil…": "+ New profile…",
@@ -245,6 +251,7 @@
   // Teksty z wstawionymi wartościami; t = tłumaczenie fragmentu
   const PATTERNS = [
     [/^Graj (\d[\w.-]*)$/, m => `Play ${m[1]}`],
+    [/^(\d+) profil(?:e|i)?$/, m => `${m[1]} ${m[1] === "1" ? "profile" : "profiles"}`],
     [/^Przełączanie na (.+)…$/, m => `Switching to ${m[1]}…`],
     [/^Nie udało się przełączyć na (.+) — usuń to konto i dodaj je ponownie$/, m => `Couldn't switch to ${m[1]} — remove this account and add it again`],
     [/^Dla Windowsa zostanie (\d+) GB — komputer i gra mogą się zacinać$/, m => `Only ${m[1]} GB left for Windows — your PC and the game may stutter`],

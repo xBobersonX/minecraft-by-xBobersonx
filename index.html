@@ -65,10 +65,11 @@
             </div>
           <!-- wersja i profil to dwa osobne wybory (lista #version zostaje jako ukryte źródło prawdy) -->
           <div class="pick-row">
-            <label class="pick" title="Wybierz wersję">
+            <button class="pick" id="pick-version-open" title="Wybierz wersję">
               <span class="pick-label">Wersja</span>
-              <select id="pick-version"></select>
-            </label>
+              <span class="pick-value" id="pick-version-text"></span>
+            </button>
+            <select id="pick-version" hidden></select>
             <label class="pick" id="pick-profile-wrap" title="Wybierz profil">
               <span class="pick-label">Profil</span>
               <select id="pick-profile"></select>
@@ -380,6 +381,25 @@
       <p class="note profiles-note">Każdy profil ma własne mody, światy i ustawienia. Wybierasz go przy przycisku „Graj”, obok wersji.</p>
       <ul id="profiles-grid"></ul>
       <div id="profiles-hint"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="versions" hidden>
+    <div class="dialog glass versions-dialog">
+      <div class="panel-title">
+        <span>Wybierz wersję</span>
+        <input id="versions-search" type="search" placeholder="Szukaj wersji…" spellcheck="false">
+        <button id="btn-close-versions" class="title-btn close" title="Zamknij">✕</button>
+      </div>
+      <div class="versions-body">
+        <h4>Polecane</h4>
+        <ul class="ver-grid ver-featured" id="versions-featured"></ul>
+        <h4 id="versions-packs-title">Modpacki</h4>
+        <ul class="ver-grid" id="versions-packs"></ul>
+        <h4>Wszystkie wersje</h4>
+        <ul class="ver-grid ver-compact" id="versions-all"></ul>
+        <p class="note" id="versions-empty" hidden>Nie ma takiej wersji.</p>
+      </div>
     </div>
   </div>
 
