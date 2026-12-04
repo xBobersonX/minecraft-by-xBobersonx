@@ -114,6 +114,7 @@
               </div>
             </div>
             <div class="account-actions">
+              <button id="home-skin">Zmień skina</button>
               <button id="home-accounts">Zarządzaj kontami</button>
               <button id="home-logout">Wyloguj</button>
             </div>
@@ -403,6 +404,37 @@
     </div>
   </div>
 
+  <div class="overlay" id="skins" hidden>
+    <div class="dialog glass skins-dialog">
+      <div class="panel-title">
+        <span>Skin</span>
+        <button id="btn-close-skins" class="title-btn close" title="Zamknij">✕</button>
+      </div>
+      <div class="skins-body">
+        <div class="skin-stage" id="skin-stage" title="Przeciągnij, żeby obrócić">
+          <div class="skin3d" id="skin-model"></div>
+          <p class="note" id="skin-empty">Brak skina</p>
+        </div>
+        <div class="skin-side">
+          <button id="skin-pick">Wybierz plik PNG…</button>
+          <div class="skin-models">
+            <label class="check"><input type="radio" name="skin-arms" id="skin-classic" checked> <span>Klasyczne ręce</span></label>
+            <label class="check"><input type="radio" name="skin-arms" id="skin-slim"> <span>Smukłe ręce</span></label>
+          </div>
+          <span class="note" id="skin-note"></span>
+          <div class="skin-actions">
+            <button id="skin-apply" class="primary" disabled>Zapisz skina</button>
+            <button id="skin-reset">Przywróć domyślny</button>
+          </div>
+          <span class="note" id="skin-msg"></span>
+          <h4>Ostatnie skiny</h4>
+          <ul class="skin-history" id="skin-history"></ul>
+          <p class="note" id="skin-history-empty">Tu pojawią się zapisane skiny.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="overlay" id="profile-new" hidden>
     <div class="dialog glass">
       <div class="panel-title">
@@ -504,5 +536,6 @@
   <script src="background.js"></script>
   <script src="renderer.js"></script>
   <script src="home.js"></script>
+  <script src="skinwin.js"></script>
 </body>
 </html>

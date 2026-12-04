@@ -538,6 +538,7 @@
 
   async function refresh(what) {
     if (!started) return;
+    if (what === "skin") lastSkinKey = null; // nowy skin pod tym samym nickiem
     if (what === "played" || what === "init") {
       try { playtime = await window.api.getPlaytime(); } catch {}
     }

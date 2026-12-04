@@ -66,6 +66,11 @@ contextBridge.exposeInMainWorld("api", {
   neoforgeVersions: () => ipcRenderer.invoke("neoforge:versions"),
   // ekran Home
   getSkin: opts => ipcRenderer.invoke("skin:get", opts),
+  skinState: () => ipcRenderer.invoke("skins:state"),
+  pickSkin: () => ipcRenderer.invoke("skins:pick"),
+  applySkin: skin => ipcRenderer.invoke("skins:apply", skin),
+  resetSkin: () => ipcRenderer.invoke("skins:reset"),
+  removeSkin: id => ipcRenderer.invoke("skins:remove", id),
   getNews: () => ipcRenderer.invoke("news:get"),
   openRelease: url => ipcRenderer.invoke("open:release", url),
   getPlaytime: () => ipcRenderer.invoke("home:playtime"),

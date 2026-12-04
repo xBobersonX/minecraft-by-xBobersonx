@@ -18,6 +18,7 @@ const disk = require("./disk");
 const gameOptions = require("./options");
 const sharedFiles = require("./shared");
 const servers = require("./servers");
+const skins = require("./skins");
 const I18N = require("./i18n");
 const t = I18N.t;
 
@@ -193,6 +194,11 @@ function writeJson(file, data) {
 // Skin jako data URL (okno nie łączy się z internetem samo). Konto Microsoft podaje adres skina,
 // dla nicku pytamy Mojang, czy taki gracz istnieje. Wynik trzymamy 6 h, bez internetu — ostatni zapisany.
 ipcMain.handle("skin:get", async (_e, { nick, url }) => {
+  // bez konta: własny skin z launchera ma pierwszeństwo przed skinem z Mojang
+  if (!url && !premiumSession()) {
+    const local = skins.localSkin(GAME_DIR);
+    if (local) return { data: local.data, slim: local.slim };
+  }
   const key = (url ? "url-" + url.split("/").pop() : "nick-" + String(nick || "").toLowerCase()).replace(/[^\w.-]/g, "_");
   const cacheFile = path.join(GAME_DIR, "cache", "skins", key + ".json");
   const cached = readJson(cacheFile, null);
@@ -1112,6 +1118,87 @@ async function gameAuthorization(nick, log) {
   return Authenticator.getAuth(nick);
 }
 
+// ---------- Zmiana skina ----------
+
+const premiumSession = () => !!(msMinecraft || offlineProfile);
+
+function skinState(skin) {
+  return {
+    premium: premiumSession(),
+    offline: !msMinecraft && !!offlineProfile,
+    local: skins.localSkin(GAME_DIR),
+    history: skins.history(GAME_DIR),
+    skin: skin || null,
+  };
+}
+
+// Aktualny token konta Microsoft (ważny ok. 24h — odświeżany, jeśli trzeba)
+async function skinToken() {
+  if (!msMinecraft) throw new Error("Brak internetu — skina konta Microsoft można zmienić tylko online");
+  if (!msMinecraft.validate()) msMinecraft = await msMinecraft.refresh(true);
+  return msMinecraft.mcToken;
+}
+
+// Zapamiętuje nowy adres skina konta po zmianie
+function accountSkinChanged(profile) {
+  const list = (profile && profile.skins) || [];
+  const active = list.find(s => s.state === "ACTIVE");
+  const skin = active ? active.url.replace(/^http:/, "https:") : null;
+  if (msMinecraft.profile) {
+    msMinecraft.profile.skins = list;
+    // skin pobrany wcześniej po nicku jest już nieaktualny
+    const nick = String(msMinecraft.profile.name || "").toLowerCase();
+    fs.rmSync(path.join(GAME_DIR, "cache", "skins", `nick-${nick}.json`), { force: true });
+  }
+  const store = loadAccounts();
+  const account = store.list.find(a => a.id === store.active);
+  if (account) {
+    account.skin = skin;
+    saveAccounts(store);
+  }
+  return skin;
+}
+
+ipcMain.handle("skins:state", () => skinState());
+
+ipcMain.handle("skins:pick", async () => {
+  const { canceled, filePaths } = await dialog.showOpenDialog(win, {
+    title: t("Wybierz skina"),
+    filters: [{ name: t("Skin (PNG)"), extensions: ["png"] }],
+    properties: ["openFile"],
+  });
+  if (canceled || !filePaths[0]) return null;
+  const data = fs.readFileSync(filePaths[0]);
+  skins.checkSkin(data);
+  return skins.toDataUrl(data);
+});
+
+ipcMain.handle("skins:apply", async (_e, skin) => {
+  if (!premiumSession()) {
+    skins.remember(GAME_DIR, skin, true);
+    return skinState();
+  }
+  const token = await skinToken();
+  const data = skins.fromDataUrl(skin.data);
+  const profile = await skins.upload(token, data, !!skin.slim);
+  skins.remember(GAME_DIR, skin, false);
+  return skinState(accountSkinChanged(profile));
+});
+
+ipcMain.handle("skins:reset", async () => {
+  if (!premiumSession()) {
+    skins.clearLocal(GAME_DIR);
+    return skinState();
+  }
+  const profile = await skins.reset(await skinToken());
+  return skinState(accountSkinChanged(profile));
+});
+
+ipcMain.handle("skins:remove", (_e, id) => {
+  skins.remove(GAME_DIR, String(id));
+  return skinState();
+});
+
 // Analiza crasha + powiązanie podejrzanych modów z plikami, żeby można je było wyłączyć
 function describeCrash(instanceDir, version, target, log, code, reportFile) {
   const report = reportFile ? fs.readFileSync(reportFile, "utf8") : "";
@@ -1416,6 +1503,11 @@ async function launchGame({ nick, version, ram, loader, window: gameWindow, afte
     send("game:log", `[ustawienia] Nie udało się zdjąć limitu FPS: ${err.message}`);
   }
   syncMenuBackground(gameDir);
+  try {
+    if (skins.syncToGame(GAME_DIR, gameDir, !premiumSession())) send("game:log", "[skin] Twój skin z launchera będzie widoczny w grze (mod Bobr Config)");
+  } catch (err) {
+    send("game:log", `[skin] Nie udało się przekazać skina do gry: ${err.message}`);
+  }
 
   if ((withPack && !forge) || (profile && !forge)) {
     // domyślne ustawienia tylko dla wersji, w której gra jeszcze ich nie zapisała

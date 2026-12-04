@@ -1,5 +1,8 @@
 {
   "name": "xBobersonx Mods",
+  "avoid": {
+    "fabric-language-kotlin": ["+kotlin.2.5."]
+  },
   "libraries": [
     "fabric-api",
     "fabric-language-kotlin",

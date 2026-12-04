@@ -404,6 +404,7 @@ let premiumAccount = false;
 function setAccount(name, skin, offline) {
   premiumAccount = !!name;
   drawHead(name ? skin : null);
+  if (!name && window.Skins) Skins.refreshHead();
   $("account-name").textContent = name || $("nick").value.trim() || "—";
   $("account").textContent = name ? `Konto Microsoft${offline ? " (offline)" : ""}` : "Konto non-premium";
   $("account-kind").textContent = $("account").textContent;

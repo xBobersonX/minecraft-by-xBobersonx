@@ -13,7 +13,7 @@ const PACK = require("./modpack.json");
 const PARALLEL = 8;
 const DISABLED = ".disabled";
 const RECHECK_MS = 6 * 60 * 60 * 1000; // paczkę sprawdzamy w Modrinth najwyżej co 6 godzin
-const PACK_LOGIC = 3; // zmiana sposobu składania paczki — wymusza jej ponowne sprawdzenie
+const PACK_LOGIC = 4; // zmiana sposobu składania paczki — wymusza jej ponowne sprawdzenie
 
 // „Cel” paczki: sama wersja gry ("1.21.11" — Fabric albo stary Forge z sekcji „forge”)
 // albo nowy Forge z dopiskiem ("forge:1.20.1" — sekcja „forgeModern”).
@@ -122,7 +122,9 @@ async function resolve(projects, gameVersion, log, skip = new Set()) {
     wave = [];
 
     todo.forEach((project, i) => {
-      const versions = found[i];
+      // „avoid” w modpack.json: wydania, o których wiemy, że wywracają grę (fragment numeru wersji)
+      const avoid = (PACK.avoid && PACK.avoid[project]) || [];
+      const versions = found[i].filter(v => !avoid.some(part => v.version_number.includes(part)));
       // preferuje wydania „release”; dokładne wymagania innych modów poprawia fixExactDeps
       const version = versions.find(v => v.version_type === "release") || versions[0];
       if (!version) {
