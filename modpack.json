@@ -1,7 +1,8 @@
 {
   "name": "xBobersonx Mods",
   "avoid": {
-    "fabric-language-kotlin": ["+kotlin.2.5."]
+    "fabric-language-kotlin": ["+kotlin.2.5."],
+    "flashback": ["0.39.9", "0.39.10"]
   },
   "libraries": [
     "fabric-api",
@@ -73,13 +74,29 @@
     "smooth-swapping",
     "statuseffecttimer",
     "cpvp",
-    "sillys-auto-totem",
     "simple-voice-chat",
+    "voicechat-groupnames",
+    "simple-voice-voice-changer",
+    "simple-voice-chat-music-addon",
     "zoomify",
     "betterf3",
     "armor-hud",
     "health-indicators",
-    "wavey-capes"
+    "wavey-capes",
+    "appleskin",
+    "mouse-tweaks",
+    "3dskinlayers",
+    "chat-heads",
+    "controlling",
+    "irenehotwire",
+    "presence-footsteps",
+    "jade",
+    "essential",
+    "controlify",
+    "chatanimation",
+    "clumps",
+    "sound",
+    "skincraft"
   ],
   "forge": {
     "1.8.9": {

@@ -353,7 +353,7 @@ async function installPack(instanceDir, gameVersion, { log, progress }) {
   }
   // nowa wersja dołączonego moda (po aktualizacji launchera) też wymusza ponowne sprawdzenie
   const packHash = crypto.createHash("sha1")
-    .update(JSON.stringify(pack) + PACK_LOGIC + bundled.map(b => b.sha1).join(","))
+    .update(JSON.stringify(pack) + JSON.stringify(PACK.avoid || {}) + PACK_LOGIC + bundled.map(b => b.sha1).join(","))
     .digest("hex");
   const complete = packComplete(instanceDir, modsDir);
   let check = {};
