@@ -138,7 +138,11 @@
       "e4mc",
       "no-chat-reports",
       "shulkerboxtooltip",
-      "wavey-capes"
+      "wavey-capes",
+      "chat-heads",
+      "chatanimation",
+      "sound",
+      "essential"
     ]
   },
   "neoforgeModern": {
@@ -173,7 +177,14 @@
       "no-chat-reports",
       "shulkerboxtooltip",
       "notenoughcrashes",
-      "wavey-capes"
+      "wavey-capes",
+      "chat-heads",
+      "chatanimation",
+      "sound",
+      "essential",
+      "controlify",
+      "voicechat-names",
+      "simple-voice-voice-changer"
     ]
   },
   "bundled": [
